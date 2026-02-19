@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindFlow | Bienestar Mental</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        }
+
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        .scroll-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-bubble {
+            max-width: 85%;
+            border-radius: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        /* Typing indicator animation */
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #6366f1;
+            border-radius: 50%;
+            display: inline-block;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-5px); }
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <!-- Auth View (Initial) -->
+    <div id="auth-view" class="fixed inset-0 z-[100] gradient-bg flex items-center justify-center p-6 transition-all duration-700">
+        <div class="max-w-md w-full glass p-10 rounded-[3rem] card-shadow fade-in text-center">
+            <div class="w-20 h-20 bg-indigo-600 rounded-3xl flex items-center justify-center text-white text-3xl mx-auto mb-6 shadow-2xl rotate-3">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-slate-800 mb-2">Bienvenido</h1>
+            <p class="text-slate-500 text-sm mb-8">Tu viaje hacia la paz mental comienza con un suspiro profundo.</p>
+            
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-widest">Tu Nombre</label>
+                    <input type="text" id="user-name-input" placeholder="¿Cómo te llamas?" 
+                           class="w-full mt-1 px-5 py-4 rounded-2xl border border-slate-200 focus:border-indigo-500 outline-none transition-all shadow-sm bg-white/50 focus:bg-white text-sm">
+                </div>
+                <button onclick="handleLogin()" class="w-full py-4 bg-indigo-600 text-white rounded-2xl font-bold text-sm shadow-xl shadow-indigo-200 hover:bg-indigo-700 active:scale-[0.97] transition-all">
+                    Entrar a MindFlow
+                </button>
+            </div>
+            
+            <p class="mt-8 text-[10px] text-slate-400 uppercase tracking-tighter">Espacio seguro y anónimo</p>
+        </div>
+    </div>
+
+    <!-- Main App UI (Hidden initially) -->
+    <div id="app-ui" class="opacity-0 pointer-events-none transition-opacity duration-700">
+        <!-- Header / Navbar -->
+        <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-100 p-4">
+            <div class="max-w-md mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <h1 class="text-xl font-bold tracking-tight">MindFlow</h1>
+                </div>
+                <button onclick="navigate('emergency')" class="bg-rose-50 text-rose-600 px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-wider">Ayuda Urgente</button>
+            </div>
+        </header>
+
+        <!-- Main Content Container -->
+        <main id="main-content" class="max-w-md mx-auto p-5 pb-28">
+            <!-- Content will be injected here -->
+        </main>
+
+        <!-- Navigation Bar -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 px-6 py-4 z-50">
+            <div class="max-w-md mx-auto flex justify-around items-center">
+                <button onclick="navigate('home')" class="nav-btn transition-colors duration-300 flex flex-col items-center gap-1" id="nav-home">
+                    <i class="fa-solid fa-house text-xl"></i>
+                    <span class="text-[10px] font-bold uppercase">Inicio</span>
+                </button>
+                <button onclick="navigate('library')" class="nav-btn transition-colors duration-300 flex flex-col items-center gap-1" id="nav-library">
+                    <i class="fa-solid fa-book-medical text-xl"></i>
+                    <span class="text-[10px] font-bold uppercase">Biblioteca</span>
+                </button>
+                <button onclick="navigate('chat')" class="nav-btn transition-colors duration-300 flex flex-col items-center gap-1" id="nav-chat">
+                    <i class="fa-solid fa-comment-dots text-xl"></i>
+                    <span class="text-[10px] font-bold uppercase">Soporte</span>
+                </button>
+                <button onclick="navigate('tips')" class="nav-btn transition-colors duration-300 flex flex-col items-center gap-1" id="nav-tips">
+                    <i class="fa-solid fa-lightbulb text-xl"></i>
+                    <span class="text-[10px] font-bold uppercase">Tips</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // Database of mental health conditions
+        const mentalHealthDB = {
+            ansiedad: {
+                title: "Trastorno de Ansiedad",
+                summary: "Preocupación persistente y excesiva que interfiere con las actividades diarias.",
+                symptoms: ["Palpitaciones", "Tensión muscular", "Pensamientos rumiantes", "Insomnio"],
+                solutions: ["Respiración 4-7-8", "Mindfulness", "Reducción de cafeína"],
+                treatments: "Terapia Cognitivo-Conductual (TCC) y apoyo profesional.",
+                tips: "La ansiedad es una alarma, no un peligro real. Respira."
+            },
+            depresion: {
+                title: "Depresión Mayor",
+                summary: "Trastorno del ánimo con sentimientos persistentes de tristeza y apatía.",
+                symptoms: ["Fatiga", "Anhedonia", "Cambios de peso", "Sentimientos de culpa"],
+                solutions: ["Activación conductual", "Sol matutino", "Contacto social leve"],
+                treatments: "Psicoterapia y farmacología bajo supervisión médica.",
+                tips: "Si hoy solo pudiste levantarte, eso ya es una victoria enorme."
+            },
+            estres: {
+                title: "Estrés Crónico",
+                summary: "Respuesta prolongada a presiones externas que agotan el sistema nervioso.",
+                symptoms: ["Irritabilidad", "Dolor físico", "Falta de enfoque"],
+                solutions: ["Pausas activas", "Escritura terapéutica", "Establecer límites"],
+                treatments: "Técnicas de relajación y gestión del tiempo.",
+                tips: "Escribe tus tareas: verlas fuera de tu cabeza reduce la carga mental."
+            },
+            tdah: {
+                title: "TDAH",
+                summary: "Desafíos en la atención, impulsividad y regulación emocional.",
+                symptoms: ["Hiperenfoque/Distracción", "Olvidos", "Inquietud"],
+                solutions: ["Técnica Pomodoro", "Listas visuales", "Ambientes limpios"],
+                treatments: "Terapia de habilidades y tratamiento médico si es necesario.",
+                tips: "Tu cerebro funciona diferente, no está roto. Úsalo a tu favor."
+            },
+            bipolar: {
+                title: "Trastorno Bipolar",
+                summary: "Cambios extremos en el estado de ánimo, desde manía (euforia) hasta depresión.",
+                symptoms: ["Euforia excesiva", "Depresión profunda", "Verborrea", "Poca necesidad de dormir"],
+                solutions: ["Diario de ánimo", "Rutinas estrictas", "Evitar el alcohol"],
+                treatments: "Estabilizadores del ánimo y psicoterapia continua.",
+                tips: "La estabilidad es posible con el seguimiento médico adecuado."
+            },
+            panico: {
+                title: "Ataque de Pánico",
+                summary: "Episodios repentinos de miedo intenso que provocan reacciones físicas graves.",
+                symptoms: ["Miedo a morir", "Sudoración", "Falta de aire", "Temblores"],
+                solutions: ["Técnica 5-4-3-2-1", "Aceptación del síntoma", "Bolsa de papel"],
+                treatments: "Terapia de exposición y reestructuración cognitiva.",
+                tips: "Un ataque de pánico dura un máximo de 20 minutos. Pasará."
+            },
+            fobia: {
+                title: "Fobia Social",
+                summary: "Miedo intenso a ser juzgado o humillado en situaciones sociales.",
+                symptoms: ["Ruborización", "Evitación social", "Ansiedad anticipatoria"],
+                solutions: ["Exposición gradual", "Foco en el otro (no en uno)", "Cuestionar juicios"],
+                treatments: "Entrenamiento en habilidades sociales y TCC.",
+                tips: "La gente está más preocupada por sí misma que por ti."
+            },
+            insomnio: {
+                title: "Trastorno del Sueño",
+                summary: "Dificultad persistente para conciliar o mantener el sueño.",
+                symptoms: ["Cansancio diurno", "Irritabilidad", "Preocupación por dormir"],
+                solutions: ["Higiene del sueño", "Cero pantallas antes de dormir", "Luz tenue"],
+                treatments: "Terapia de restricción del sueño y relajación progresiva.",
+                tips: "La cama es solo para dormir. Si no tienes sueño, sal de ella."
+            }
+        };
+
+        const dailyTips = [
+            "No eres lo que sientes, eres quien observa la sensación.",
+            "Tómate 5 minutos para no hacer absolutamente nada.",
+            "Tu pasado no define tu presente, pero sí te da herramientas.",
+            "Cuidar de ti no es egoísta, es necesario.",
+            "Haz una cosa a la vez. No necesitas correr."
+        ];
+
+        // State management
+        const state = {
+            currentView: 'home',
+            userName: 'Viajero',
+            chatHistory: [
+                { role: 'bot', text: 'Hola, soy MindFlow. Estoy aquí para acompañarte sin juicios. ¿De qué te gustaría hablar hoy?' }
+            ],
+            isTyping: false
+        };
+
+        // Auth Logic
+        function handleLogin() {
+            const name = document.getElementById('user-name-input').value.trim();
+            if (name) state.userName = name;
+            
+            const authView = document.getElementById('auth-view');
+            const appUi = document.getElementById('app-ui');
+            
+            authView.style.opacity = '0';
+            authView.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                authView.classList.add('hidden');
+                appUi.classList.remove('opacity-0', 'pointer-events-none');
+                navigate('home');
+            }, 700);
+        }
+
+        // Views Generator
+        const views = {
+            home: () => `
+                <div class="fade-in space-y-6">
+                    <section class="gradient-bg p-8 rounded-[2.5rem] text-white card-shadow relative overflow-hidden">
+                        <div class="relative z-10">
+                            <h2 class="text-2xl font-bold mb-1">Hola, ${state.userName}</h2>
+                            <p class="text-indigo-100 text-sm mb-6 opacity-90">¿Cómo se siente tu mente hoy?</p>
+                            <button onclick="navigate('chat')" class="bg-white text-indigo-600 px-6 py-3 rounded-2xl font-bold text-sm shadow-xl active:scale-95 transition">Conversar ahora</button>
+                        </div>
+                        <i class="fa-solid fa-wind absolute -right-5 -bottom-5 text-[10rem] opacity-10"></i>
+                    </section>
+
+                    <h3 class="font-bold text-lg px-2">¿Qué necesitas entender hoy?</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        ${renderCategoryCard('ansiedad', 'wind', 'blue')}
+                        ${renderCategoryCard('depresion', 'cloud-showers-heavy', 'indigo')}
+                        ${renderCategoryCard('estres', 'bolt-lightning', 'orange')}
+                        ${renderCategoryCard('insomnio', 'moon', 'purple')}
+                    </div>
+
+                    <div class="bg-indigo-50 p-6 rounded-3xl border border-indigo-100 flex items-center gap-4">
+                        <div class="text-2xl text-indigo-400"><i class="fa-solid fa-spa"></i></div>
+                        <p class="text-xs italic text-indigo-800 font-medium leading-relaxed">"${dailyTips[Math.floor(Math.random() * dailyTips.length)]}"</p>
+                    </div>
+                </div>
+            `,
+            library: () => `
+                <div class="fade-in space-y-4">
+                    <h2 class="text-2xl font-bold text-slate-800">Biblioteca de Bienestar</h2>
+                    <p class="text-sm text-slate-500 mb-6">Explora y comprende tus emociones con base científica.</p>
+                    
+                    <div class="grid gap-3">
+                        ${Object.keys(mentalHealthDB).map(key => `
+                            <div onclick="showDetail('${key}')" class="bg-white p-5 rounded-2xl border border-slate-100 flex justify-between items-center cursor-pointer hover:border-indigo-200 active:scale-[0.98] transition">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-indigo-500">
+                                        <i class="fa-solid fa-book-open text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-slate-800">${mentalHealthDB[key].title}</h4>
+                                        <p class="text-[10px] text-slate-400 font-medium">GUÍA DE APOYO</p>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `,
+            chat: () => `
+                <div class="fade-in flex flex-col h-[72vh]">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold text-slate-800">Canal de Soporte</h2>
+                        <span class="text-[10px] bg-green-100 text-green-600 px-2 py-1 rounded-full font-bold">ACTIVO</span>
+                    </div>
+                    
+                    <div id="chat-box" class="flex-grow overflow-y-auto space-y-4 mb-4 pr-2 scroll-hide bg-slate-100/30 p-4 rounded-[2rem] border border-slate-100">
+                        ${state.chatHistory.map(msg => `
+                            <div class="flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}">
+                                <div class="message-bubble px-4 py-3 text-sm shadow-sm ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-white text-slate-700 rounded-tl-none border border-slate-100'}">
+                                    ${msg.text}
+                                </div>
+                            </div>
+                        `).join('')}
+                        <div id="typing-indicator" class="hidden">
+                            <div class="flex justify-start">
+                                <div class="message-bubble bg-white px-4 py-3 rounded-tl-none border border-slate-100 flex gap-1 items-center">
+                                    <span class="typing-dot"></span>
+                                    <span class="typing-dot"></span>
+                                    <span class="typing-dot"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="text" id="chat-input" placeholder="Cuéntame, te escucho..." 
+                            class="flex-grow bg-white border border-slate-200 p-4 rounded-2xl outline-none focus:border-indigo-500 shadow-sm transition"
+                            onkeypress="if(event.key === 'Enter') sendMessage()">
+                        <button onclick="sendMessage()" class="w-14 h-14 bg-indigo-600 text-white rounded-2xl flex items-center justify-center shadow-lg active:scale-90 transition">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            `,
+            tips: () => `
+                <div class="fade-in space-y-6">
+                    <h2 class="text-2xl font-bold text-slate-800">Crecimiento</h2>
+                    
+                    <div class="bg-indigo-600 p-8 rounded-[2.5rem] text-white card-shadow mb-6">
+                        <h3 class="text-lg font-bold mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-star"></i> Misión del Día
+                        </h3>
+                        <p class="text-indigo-100 text-sm leading-relaxed mb-4">
+                            Busca un objeto a tu alrededor por cada sentido: uno que puedas ver, uno que puedas tocar, uno que puedas oír y uno que puedas oler. Esto te anclará al presente.
+                        </p>
+                        <button onclick="showToast('¡Misión guardada!')" class="text-xs bg-indigo-500/50 px-4 py-2 rounded-xl font-bold">Marcar como hecho</button>
+                    </div>
+
+                    <h3 class="font-bold text-lg text-slate-800">Hábitos Saludables</h3>
+                    <div class="space-y-3">
+                        ${renderTipRow('Salud Física', 'Dormir 8 horas regula tu cortisol.', 'heart')}
+                        ${renderTipRow('Mentalidad', 'Cuestiona tus juicios automáticos.', 'brain')}
+                        ${renderTipRow('Desconexión', '30 min sin móvil antes de dormir.', 'mobile-screen')}
+                    </div>
+                </div>
+            `,
+            emergency: () => `
+                <div class="fade-in space-y-6 text-center py-4">
+                    <div class="w-20 h-20 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-3xl">
+                        <i class="fa-solid fa-phone-volume"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-rose-600">Estamos contigo</h2>
+                    <p class="text-slate-500 text-sm leading-relaxed">Si sientes que no puedes más en este momento, por favor, llama a una de estas líneas gratuitas:</p>
+                    
+                    <div class="grid gap-3">
+                        <a href="tel:123" class="bg-rose-600 text-white p-5 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 active:scale-95 transition">
+                            <i class="fa-solid fa-phone"></i> Línea de Vida (123)
+                        </a>
+                        <a href="tel:911" class="bg-white border-2 border-rose-200 p-5 rounded-2xl font-bold text-slate-700 flex items-center justify-center gap-3 active:scale-95 transition">
+                            <i class="fa-solid fa-ambulance"></i> Emergencias (911)
+                        </a>
+                    </div>
+
+                    <p class="text-[11px] text-slate-400 font-bold uppercase mt-8">Disponible todos los días, las 24 horas</p>
+                    <button onclick="navigate('home')" class="text-indigo-600 font-bold text-sm mt-4">Volver al inicio</button>
+                </div>
+            `
+        };
+
+        function renderCategoryCard(key, icon, color) {
+            return `
+                <div onclick="showDetail('${key}')" class="bg-white p-5 rounded-3xl border border-slate-100 card-shadow cursor-pointer active:scale-95 transition">
+                    <div class="w-10 h-10 bg-${color}-50 text-${color}-500 rounded-xl flex items-center justify-center mb-3">
+                        <i class="fa-solid fa-${icon}"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-slate-700">${mentalHealthDB[key].title.split(' ')[2] || mentalHealthDB[key].title}</h4>
+                    <p class="text-[9px] text-slate-400 mt-1 uppercase font-bold">Ver guía</p>
+                </div>
+            `;
+        }
+
+        function renderTipRow(title, desc, icon) {
+            return `
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 flex items-center gap-4">
+                    <div class="w-10 h-10 bg-slate-50 text-indigo-500 rounded-xl flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-${icon}"></i>
+                    </div>
+                    <div>
+                        <h5 class="text-xs font-bold text-slate-800">${title}</h5>
+                        <p class="text-[11px] text-slate-500">${desc}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Navigation Controller
+        function navigate(viewName) {
+            state.currentView = viewName;
+            document.getElementById('main-content').innerHTML = views[viewName]();
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-indigo-600');
+                btn.classList.add('text-slate-300');
+            });
+            const activeNav = document.getElementById(`nav-${viewName}`);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-300');
+                activeNav.classList.add('text-indigo-600');
+            }
+            window.scrollTo(0, 0);
+        }
+
+        // Detailed View
+        function showDetail(key) {
+            const d = mentalHealthDB[key];
+            const content = `
+                <div class="fade-in space-y-6">
+                    <button onclick="navigate('library')" class="text-indigo-600 text-sm font-bold flex items-center gap-2 mb-2">
+                        <i class="fa-solid fa-arrow-left"></i> Volver a Biblioteca
+                    </button>
+                    
+                    <div class="bg-white p-8 rounded-[2.5rem] card-shadow border border-slate-100">
+                        <h2 class="text-2xl font-bold mb-4 text-slate-800">${d.title}</h2>
+                        <div class="h-1 w-12 bg-indigo-500 rounded-full mb-6"></div>
+                        <p class="text-slate-500 text-sm leading-relaxed mb-8">"${d.summary}"</p>
+                        
+                        <div class="space-y-8">
+                            <div>
+                                <h4 class="font-bold text-indigo-600 text-[10px] uppercase tracking-[0.2em] mb-3">Síntomas</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    ${d.symptoms.map(s => `<span class="bg-slate-50 text-slate-600 px-3 py-1.5 rounded-xl text-[10px] font-bold border border-slate-100">${s}</span>`).join('')}
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="font-bold text-emerald-600 text-[10px] uppercase tracking-[0.2em] mb-3">Soluciones Prácticas</h4>
+                                <div class="grid gap-2">
+                                    ${d.solutions.map(s => `
+                                        <div class="flex items-center gap-3 bg-emerald-50/50 p-3 rounded-xl border border-emerald-100/50">
+                                            <i class="fa-solid fa-check text-emerald-500 text-xs"></i>
+                                            <span class="text-sm text-emerald-900 font-medium">${s}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 text-white p-6 rounded-3xl relative overflow-hidden">
+                                <h4 class="font-bold text-indigo-300 text-[10px] uppercase mb-2">Tratamiento Clínico</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed z-10 relative">${d.treatments}</p>
+                                <i class="fa-solid fa-stethoscope absolute -right-2 -bottom-2 text-4xl opacity-10"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-content').innerHTML = content;
+            window.scrollTo(0, 0);
+        }
+
+        // Chat Logic
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const box = document.getElementById('chat-box');
+            const text = input.value.trim();
+            
+            if (!text || state.isTyping) return;
+
+            state.chatHistory.push({ role: 'user', text: text });
+            input.value = '';
+            renderChat();
+
+            state.isTyping = true;
+            document.getElementById('typing-indicator').classList.remove('hidden');
+            box.scrollTop = box.scrollHeight;
+
+            setTimeout(() => {
+                let response = "";
+                const lowerText = text.toLowerCase();
+
+                if (lowerText.includes('ansiedad')) {
+                    response = `Entiendo, ${state.userName}. La ansiedad es una respuesta de protección de tu cuerpo. Prueba inhalar en 4 tiempos y exhalar en 8. ¿Te sientes un poco mejor?`;
+                } else if (lowerText.includes('triste') || lowerText.includes('depre')) {
+                    response = "Siento mucho que estés pasando por esto. No tienes que cargar con todo hoy. ¿Hay algo pequeño que te guste hacer, como escuchar una canción específica?";
+                } else if (lowerText.includes('gracias')) {
+                    response = "No hay de qué. Estoy aquí para cuando lo necesites.";
+                } else {
+                    response = `Te escucho, ${state.userName}. A veces poner en palabras lo que sentimos es el primer paso. Cuéntame más cuando estés listo.`;
+                }
+
+                state.chatHistory.push({ role: 'bot', text: response });
+                state.isTyping = false;
+                renderChat();
+            }, 1200);
+        }
+
+        function renderChat() {
+            const box = document.getElementById('chat-box');
+            const typing = document.getElementById('typing-indicator');
+            if (box) {
+                const historyHtml = state.chatHistory.map(msg => `
+                    <div class="flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} fade-in">
+                        <div class="message-bubble px-4 py-3 text-sm shadow-sm ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-tr-none' : 'bg-white text-slate-700 rounded-tl-none border border-slate-100'}">
+                            ${msg.text}
+                        </div>
+                    </div>
+                `).join('');
+                
+                box.innerHTML = historyHtml + typing.outerHTML;
+                if (!state.isTyping) document.getElementById('typing-indicator').classList.add('hidden');
+                else document.getElementById('typing-indicator').classList.remove('hidden');
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-2xl text-xs font-bold shadow-2xl z-[100] fade-in';
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+    </script>
+</body>
+</html>
